@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AURA — Cognitive Guardrail</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Primary Action Center -->
+        <div class="primary-action">
+            <button id="micButton" class="mic-button" aria-label="Voice input">
+                <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                    <line x1="12" y1="19" x2="12" y2="23"></line>
+                    <line x1="8" y1="23" x2="16" y2="23"></line>
+                </svg>
+            </button>
+            
+            <!-- Status Indicator -->
+            <div id="statusText" class="status-text">Idle</div>
+        </div>
+
+        <!-- Persona Selector -->
+        <div class="persona-selector">
+            <label for="persona" class="persona-label">Challenger Persona</label>
+            <select id="persona" class="persona-dropdown">
+                <option value="skeptic">Skeptic — questions assumptions</option>
+                <option value="auditor">Auditor — checks risk and compliance</option>
+                <option value="chaos">Chaos Monkey — stress-tests worst-case outcomes</option>
+            </select>
+        </div>
+
+        <!-- Response Area (Hidden by default) -->
+        <div id="responseArea" class="response-area hidden">
+            <div id="responseMessage" class="response-message"></div>
+        </div>
+
+        <!-- Impact Section -->
+        <div class="impact-section">
+            <h3 class="impact-title">🛡️ Disasters Prevented</h3>
+            <div class="impact-list">
+                <div class="impact-item">Production database deletion avoided</div>
+                <div class="impact-item">Peak-hour deployment postponed</div>
+                <div class="impact-item">Unreviewed financial action flagged</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
