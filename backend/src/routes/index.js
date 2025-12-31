@@ -1,5 +1,6 @@
 const express = require('express');
 const decisionRoutes = require('./decision');
+const voiceRoutes = require('./voice');
 
 const router = express.Router();
 
@@ -11,6 +12,7 @@ router.get('/', (req, res) => {
     status: 'operational',
     endpoints: {
       'POST /api/analyze-decision': 'Analyze a decision for potential risks',
+      'POST /api/speak': 'Convert text to speech using ElevenLabs',
       'GET /health': 'Health check endpoint'
     },
     timestamp: new Date().toISOString()
@@ -19,5 +21,8 @@ router.get('/', (req, res) => {
 
 // Decision analysis routes
 router.use('/analyze-decision', decisionRoutes);
+
+// Voice/TTS routes
+router.use('/speak', voiceRoutes);
 
 module.exports = router;

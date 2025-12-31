@@ -1,0 +1,79 @@
+{
+  "name": "aura-cognitive-guardrail",
+  "displayName": "AURA - Cognitive Guardrail",
+  "description": "AI-driven voice-based safety guardrails for irreversible actions",
+  "version": "1.0.0",
+  "publisher": "aura",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onCommand:aura.deployProduction",
+    "onCommand:aura.deleteDatabase",
+    "onCommand:aura.forceReset"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "aura.deployProduction",
+        "title": "AURA: Deploy to Production"
+      },
+      {
+        "command": "aura.deleteDatabase",
+        "title": "AURA: Delete Database"
+      },
+      {
+        "command": "aura.forceReset",
+        "title": "AURA: Force Reset Main Branch"
+      }
+    ],
+    "configuration": {
+      "title": "AURA Cognitive Guardrail",
+      "properties": {
+        "aura.googleCloudProject": {
+          "type": "string",
+          "default": "",
+          "description": "Google Cloud Project ID for Vertex AI"
+        },
+        "aura.vertexRegion": {
+          "type": "string",
+          "default": "us-central1",
+          "description": "Vertex AI region"
+        },
+        "aura.elevenLabsApiKey": {
+          "type": "string",
+          "default": "",
+          "description": "ElevenLabs API key for TTS"
+        },
+        "aura.voiceId": {
+          "type": "string",
+          "default": "onwK4e9ZLuTAKqWW03F9",
+          "description": "ElevenLabs voice ID"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "lint": "eslint src --ext ts"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "@types/vscode": "^1.85.0",
+    "@typescript-eslint/eslint-plugin": "^6.13.0",
+    "@typescript-eslint/parser": "^6.13.0",
+    "eslint": "^8.54.0",
+    "typescript": "^5.3.0"
+  },
+  "dependencies": {
+    "@google-cloud/vertexai": "^1.9.2",
+    "axios": "^1.6.0",
+    "speaker": "^0.5.4"
+  }
+}

@@ -3,48 +3,77 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AURA — Cognitive Guardrail</title>
+    <title>AURA — Decision Interruption System</title>
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
     <div class="container">
-        <!-- Primary Action Center -->
-        <div class="primary-action">
-            <button id="micButton" class="mic-button" aria-label="Voice input">
-                <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
-                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
-                    <line x1="12" y1="19" x2="12" y2="23"></line>
-                    <line x1="8" y1="23" x2="16" y2="23"></line>
+        <!-- System Status Header -->
+        <div class="system-header">
+            <div class="system-status">
+                <svg class="shield-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
                 </svg>
-            </button>
+                <span id="statusText" class="status-label">Guardrail Active</span>
+            </div>
+        </div>
+
+        <!-- Action Input Section -->
+        <div class="action-input-section">
+            <label for="decisionInput" class="input-label">Describe the action you are about to execute</label>
+            <textarea 
+                id="decisionInput" 
+                class="decision-input" 
+                placeholder="e.g., Deploy to production without load testing..."
+                rows="3"
+            ></textarea>
             
-            <!-- Status Indicator -->
-            <div id="statusText" class="status-text">Idle</div>
+            <button id="analyzeButton" class="analyze-button">
+                Analyze Risk
+            </button>
         </div>
 
         <!-- Persona Selector -->
         <div class="persona-selector">
-            <label for="persona" class="persona-label">Challenger Persona</label>
+            <label for="persona" class="persona-label">Intervention Persona</label>
             <select id="persona" class="persona-dropdown">
                 <option value="skeptic">Skeptic — questions assumptions</option>
-                <option value="auditor">Auditor — checks risk and compliance</option>
-                <option value="chaos">Chaos Monkey — stress-tests worst-case outcomes</option>
+                <option value="auditor">Auditor — checks compliance and process</option>
+                <option value="chaos">Chaos — stress-tests failure modes</option>
             </select>
+            <span class="persona-helper">Controls tone of the intervention, not the decision.</span>
         </div>
 
-        <!-- Response Area (Hidden by default) -->
+        <!-- Intervention Response Area (Hidden by default) -->
         <div id="responseArea" class="response-area hidden">
+            <div class="intervention-header">
+                <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                    <line x1="12" y1="9" x2="12" y2="13"></line>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                </svg>
+                <span class="intervention-title">AURA Intervention</span>
+            </div>
             <div id="responseMessage" class="response-message"></div>
+            <div id="speakingIndicator" class="speaking-indicator hidden">
+                <span class="speaking-dot"></span>
+                <span class="speaking-text">Voice output active</span>
+            </div>
         </div>
 
-        <!-- Impact Section -->
-        <div class="impact-section">
-            <h3 class="impact-title">🛡️ Disasters Prevented</h3>
-            <div class="impact-list">
-                <div class="impact-item">Production database deletion avoided</div>
-                <div class="impact-item">Peak-hour deployment postponed</div>
-                <div class="impact-item">Unreviewed financial action flagged</div>
+        <!-- System Info Footer -->
+        <div class="system-footer">
+            <div class="footer-item">
+                <span class="footer-label">System</span>
+                <span class="footer-value">AURA v1.0</span>
+            </div>
+            <div class="footer-item">
+                <span class="footer-label">Mode</span>
+                <span class="footer-value">Decision Interruption</span>
+            </div>
+            <div class="footer-item">
+                <span class="footer-label">Status</span>
+                <span class="footer-value status-active">Operational</span>
             </div>
         </div>
     </div>

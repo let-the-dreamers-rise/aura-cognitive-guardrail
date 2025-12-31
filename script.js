@@ -1,161 +1,228 @@
 class AuraSystem {
     constructor() {
-        this.micButton = document.getElementById('micButton');
+        this.analyzeButton = document.getElementById('analyzeButton');
         this.statusText = document.getElementById('statusText');
         this.responseArea = document.getElementById('responseArea');
         this.responseMessage = document.getElementById('responseMessage');
+        this.speakingIndicator = document.getElementById('speakingIndicator');
         this.personaSelect = document.getElementById('persona');
+        this.decisionInput = document.getElementById('decisionInput');
         
         this.isProcessing = false;
+        this.audioPlayer = null;
+        this.backendUrl = 'http://localhost:8080';
+        
         this.init();
     }
 
     init() {
-        this.micButton.addEventListener('click', () => this.handleMicClick());
+        this.analyzeButton.addEventListener('click', () => this.handleSubmit());
+        
+        // Allow Ctrl+Enter to submit
+        this.decisionInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && e.ctrlKey) {
+                e.preventDefault();
+                this.handleSubmit();
+            }
+        });
     }
 
-    async handleMicClick() {
+    async handleSubmit() {
+        const decision = this.decisionInput.value.trim();
+        
+        if (!decision) {
+            this.showError('Action description required.');
+            return;
+        }
+        
+        if (decision.length < 10) {
+            this.showError('Provide more detail about the action.');
+            return;
+        }
+        
         if (this.isProcessing) return;
         
         this.isProcessing = true;
         this.hideResponse();
         
-        // Phase 1: Listening
-        this.setStatus('listening', 'Listening…');
-        await this.delay(2000); // Simulate voice capture
-        
-        // Phase 2: Analyzing
-        this.setStatus('analyzing', 'Analyzing decision…');
+        // Update UI to analyzing state
+        this.setStatus('analyzing');
+        this.analyzeButton.disabled = true;
+        this.analyzeButton.textContent = 'Analyzing...';
+        this.analyzeButton.classList.add('analyzing');
         
         try {
-            // Call the actual backend API
-            const decision = await this.callBackendAPI();
+            const result = await this.analyzeDecision(decision);
             
-            if (decision.interrupt) {
-                this.showResponse(decision.message);
+            if (result.interrupt && result.message) {
+                // Show intervention
+                this.showIntervention(result.message);
+                
+                // Voice output
+                await this.speakIntervention(result.message);
+            } else {
+                // No intervention - action approved
+                this.showApproved();
+                this.setStatus('active');
             }
         } catch (error) {
-            console.error('Backend API error:', error);
-            // Fallback to simulation
-            const decision = this.simulateDecision();
-            if (decision.interrupt) {
-                this.showResponse(decision.message);
-            }
+            console.error('Analysis error:', error);
+            this.showError('System error. Retry analysis.');
         }
         
-        // Return to idle
-        this.setStatus('idle', 'Idle');
+        // Reset UI
+        this.analyzeButton.disabled = false;
+        this.analyzeButton.textContent = 'Analyze Risk';
+        this.analyzeButton.classList.remove('analyzing');
+        this.setStatus('active');
         this.isProcessing = false;
     }
 
-    async callBackendAPI() {
-        const backendUrl = 'https://aura-simple-604891240706.us-central1.run.app'; // Your deployed API
+    async analyzeDecision(decision) {
+        const persona = this.personaSelect.value;
         
-        const requestBody = {
-            decision: "Deploy the new feature to production immediately during peak traffic hours",
-            persona: this.personaSelect.value,
-            context: {
-                domain: "software-deployment",
-                urgency: "high",
-                riskLevel: "medium"
-            }
-        };
-
-        const response = await fetch(`${backendUrl}/api/analyze-decision`, {
+        const response = await fetch(`${this.backendUrl}/api/analyze-decision`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
             },
-            body: JSON.stringify(requestBody)
+            body: JSON.stringify({
+                decision: decision,
+                persona: persona
+            })
         });
 
         if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
+            throw new Error(`HTTP error: ${response.status}`);
         }
 
         const data = await response.json();
         
         return {
-            interrupt: data.data.interrupt,
-            message: data.data.message
+            interrupt: data.data?.interrupt ?? false,
+            message: data.data?.message ?? ''
         };
     }
 
-    setStatus(state, text) {
-        this.statusText.textContent = text;
-        
-        // Update button visual state
-        this.micButton.className = 'mic-button';
-        if (state === 'listening') {
-            this.micButton.classList.add('listening');
-        } else if (state === 'analyzing') {
-            this.micButton.classList.add('analyzing');
-        }
-    }
-
-    simulateDecision() {
+    async speakIntervention(message) {
         const persona = this.personaSelect.value;
-        const scenarios = this.getScenarios(persona);
         
-        // 70% chance of intervention (for demo purposes)
-        const shouldIntervene = Math.random() < 0.7;
+        this.showSpeakingIndicator();
         
-        if (shouldIntervene) {
-            const randomScenario = scenarios[Math.floor(Math.random() * scenarios.length)];
-            return {
-                interrupt: true,
-                message: randomScenario
-            };
+        try {
+            const response = await fetch(`${this.backendUrl}/api/speak`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    text: message,
+                    persona: persona
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error(`TTS error: ${response.status}`);
+            }
+
+            const audioBlob = await response.blob();
+            await this.playAudio(audioBlob);
+            
+        } catch (error) {
+            console.error('Voice output error:', error);
+        } finally {
+            this.hideSpeakingIndicator();
         }
-        
-        return { interrupt: false };
     }
 
-    getScenarios(persona) {
-        const scenarios = {
-            skeptic: [
-                "I may be mistaken, but this decision appears to rely on unvalidated assumptions about user behavior.",
-                "I may be mistaken, but the proposed timeline seems optimistic given historical project complexity.",
-                "I may be mistaken, but this approach bypasses established validation protocols.",
-                "I may be mistaken, but the success metrics for this decision remain undefined."
-            ],
-            auditor: [
-                "I may be mistaken, but this action requires additional compliance review before execution.",
-                "I may be mistaken, but deploying to production during peak traffic hours introduces unnecessary operational risk.",
-                "I may be mistaken, but this financial commitment exceeds approved budget thresholds.",
-                "I may be mistaken, but this data access pattern may violate privacy regulations."
-            ],
-            chaos: [
-                "I may be mistaken, but this system has no documented rollback procedure if deployment fails.",
-                "I may be mistaken, but a database outage during this operation would cascade to all dependent services.",
-                "I may be mistaken, but this single point of failure could impact 10,000+ active users.",
-                "I may be mistaken, but the monitoring gaps make it impossible to detect issues until customer impact occurs."
-            ]
-        };
-        
-        return scenarios[persona] || scenarios.skeptic;
+    playAudio(blob) {
+        return new Promise((resolve) => {
+            if (this.audioPlayer) {
+                this.audioPlayer.pause();
+                this.audioPlayer = null;
+            }
+            
+            const audioUrl = URL.createObjectURL(blob);
+            this.audioPlayer = new Audio(audioUrl);
+            
+            this.audioPlayer.onended = () => {
+                URL.revokeObjectURL(audioUrl);
+                resolve();
+            };
+            
+            this.audioPlayer.onerror = () => {
+                URL.revokeObjectURL(audioUrl);
+                resolve();
+            };
+            
+            this.audioPlayer.play().catch(() => resolve());
+        });
     }
 
-    showResponse(message) {
+    setStatus(state) {
+        if (state === 'analyzing') {
+            this.statusText.textContent = 'Analyzing Risk...';
+            this.statusText.classList.add('analyzing');
+        } else {
+            this.statusText.textContent = 'Guardrail Active';
+            this.statusText.classList.remove('analyzing');
+        }
+    }
+
+    showIntervention(message) {
         this.responseMessage.textContent = message;
-        this.responseArea.classList.remove('hidden');
+        this.responseArea.classList.remove('hidden', 'approved', 'error');
+    }
+
+    showApproved() {
+        this.responseMessage.textContent = 'No significant risk detected. Proceed with standard caution.';
+        this.responseArea.classList.remove('hidden', 'error');
+        this.responseArea.classList.add('approved');
         
-        // Auto-hide after 8 seconds
-        setTimeout(() => {
-            this.hideResponse();
-        }, 8000);
+        // Update intervention title for approved state
+        const title = this.responseArea.querySelector('.intervention-title');
+        if (title) {
+            title.textContent = 'Action Cleared';
+        }
     }
 
     hideResponse() {
         this.responseArea.classList.add('hidden');
+        this.responseArea.classList.remove('approved', 'error');
+        this.hideSpeakingIndicator();
+        
+        // Reset intervention title
+        const title = this.responseArea.querySelector('.intervention-title');
+        if (title) {
+            title.textContent = 'AURA Intervention';
+        }
     }
 
-    delay(ms) {
-        return new Promise(resolve => setTimeout(resolve, ms));
+    showSpeakingIndicator() {
+        this.speakingIndicator.classList.remove('hidden');
+    }
+
+    hideSpeakingIndicator() {
+        this.speakingIndicator.classList.add('hidden');
+    }
+
+    showError(message) {
+        this.responseMessage.textContent = message;
+        this.responseArea.classList.remove('hidden', 'approved');
+        this.responseArea.classList.add('error');
+        
+        const title = this.responseArea.querySelector('.intervention-title');
+        if (title) {
+            title.textContent = 'System Error';
+        }
+        
+        setTimeout(() => {
+            this.hideResponse();
+        }, 4000);
     }
 }
 
-// Initialize the system when DOM is loaded
+// Initialize
 document.addEventListener('DOMContentLoaded', () => {
     new AuraSystem();
 });

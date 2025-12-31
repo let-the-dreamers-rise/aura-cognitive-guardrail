@@ -1,4 +1,4 @@
-require('dotenv').config({ path: require('path').join(__dirname, '../.env') });
+require('dotenv').config({ path: require('path').join(__dirname, '../../.env') });
 
 const config = {
   env: process.env.NODE_ENV || 'development',
@@ -19,7 +19,7 @@ const config = {
     apiKey: process.env.AI_API_KEY,
     model: process.env.AI_MODEL || 'gemini-1.5-pro',
     maxTokens: parseInt(process.env.AI_MAX_TOKENS) || 500,
-    temperature: parseFloat(process.env.AI_TEMPERATURE) || 0.3
+    temperature: parseFloat(process.env.AI_TEMPERATURE) || 0.7
   },
   
   vertexai: {
