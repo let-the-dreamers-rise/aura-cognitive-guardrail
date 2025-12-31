@@ -10,7 +10,7 @@ class AuraSystem {
         
         this.isProcessing = false;
         this.audioPlayer = null;
-        this.backendUrl = 'http://localhost:8080';
+        this.backendUrl = 'https://aura-backend-604891240706.us-central1.run.app';
         
         this.init();
     }
